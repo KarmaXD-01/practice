@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Catch the Falling Stars</title>
+<style>
+  body { margin:0; background:#222; display:flex; align-items:center; justify-content:center; height:100vh; color:white; font-family:sans-serif; }
+  canvas { background:#333; border:2px solid #fff; }
+</style>
+</head>
+<body>
+<canvas id="gameCanvas" width="500" height="500"></canvas>
+<script>
+const canvas = document.getElementById('gameCanvas');
+const ctx = canvas.getContext('2d');
+let player = { x: 230, y: 460, w: 40, h: 20, speed: 5 };
+let stars = [];
+let score = 0;
+let keys = {};
+
+function spawnStar() {
+  stars.push({ x: Math.random() * 480, y: -20, r: 10, speed: 2 });
+}
+
+function update() {
+  if (keys['arrowleft'] || keys['a']) player.x -= player.speed;
+  if (keys['arrowright'] || keys['d']) player.x += player.speed;
+  player.x = Math.max(0, Math.min(canvas.width - player.w, player.x));
+
+  stars.forEach(star => {
+    star.y += star.speed;
+    if (star.y > canvas.height) {
+      star.y = -20;
+      star.x = Math.random() * 480;
+    }
+    if (star.y + star.r > player.y && star.x > player.x && star.x < player.x + player.w) {
+      score++;
+      star.y = -20;
+      star.x = Math.random() * 480;
+    }
+  });
+}
+
+function draw() {
+  ctx.clearRect(0,0,canvas.width,canvas.height);
+  ctx.fillStyle = 'white';
+  ctx.fillRect(player.x, player.y, player.w, player.h);
+  ctx.fillStyle = 'yellow';
+  stars.forEach(star => {
+    ctx.beginPath();
+    ctx.arc(star.x, star.y, star.r, 0, Math.PI * 2);
+    ctx.fill();
+  });
+  ctx.fillStyle = 'white';
+  ctx.fillText('Score: ' + score, 10, 20);
+}
+
+function loop() {
+  update();
+  draw();
+  requestAnimationFrame(loop);
+}
+
+setInterval(spawnStar, 1000);
+loop();
+
+document.addEventListener('keydown', e => keys[e.key.toLowerCase()] = true);
+document.addEventListener('keyup', e => keys[e.key.toLowerCase()] = false);
+</script>
+</body>
+</html>
